@@ -1,202 +1,230 @@
-// components/app-sidebar.tsx
 "use client"
 
+import { useState } from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
-import {
-  Calendar,
-  FileText,
-  FolderOpen,
-  Home,
-  LogOut,
-  Settings,
-  Users,
-  Stethoscope,
-  ChevronDown,
-  Building2,
-} from "lucide-react"
+import { ArrowLeft, Check } from "lucide-react"
 
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarSeparator,
-} from "@/components/ui/sidebar"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { t } from "@/lib/i18n"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Progress } from "@/components/ui/progress"
+import { UploadStep } from "./steps/upload-step"
+import { PreviewStep } from "./steps/preview-step"
+import { MappingStep } from "./steps/mapping-step"
+import { ValidationStep } from "./steps/validation-step"
+import { ConfirmStep } from "./steps/confirm-step"
 
-const mainNavItems = [
-  { titleKey: "nav.dashboard", url: "/dashboard", icon: Home },
-  { titleKey: "nav.patients", url: "/patients", icon: Users },
-  { titleKey: "nav.calendar", url: "/calendar", icon: Calendar },
-  { titleKey: "nav.notes", url: "/notes", icon: FileText },
-  { titleKey: "nav.documents", url: "/documents", icon: FolderOpen },
+export type ImportStep = "upload" | "preview" | "mapping" | "validation" | "confirm"
+
+export interface ImportData {
+  file: File | null
+  fileType: "pdf" | "excel" | "openoffice" | "image" | null
+  extractedData: Record<string, unknown>[]
+  extractedText: string
+  fieldMappings: FieldMapping[]
+  validationErrors: ValidationError[]
+  duplicates: DuplicateMatch[]
+}
+
+export interface FieldMapping {
+  sourceField: string
+  targetField: string
+  confidence: number
+  isCustomField: boolean
+}
+
+export interface ValidationError {
+  field: string
+  message: string
+  severity: "error" | "warning"
+  rowIndex?: number
+}
+
+export interface DuplicateMatch {
+  rowIndex: number
+  existingPatientId: string
+  existingPatientName: string
+  matchScore: number
+  matchedFields: string[]
+  action: "skip" | "merge" | "create_new"
+}
+
+const steps: { id: ImportStep; title: string; description: string }[] = [
+  {
+    id: "upload",
+    title: "Upload File",
+    description: "Select your patient data file",
+  },
+  {
+    id: "preview",
+    title: "Preview Data",
+    description: "Review extracted information",
+  },
+  {
+    id: "mapping",
+    title: "Map Fields",
+    description: "Match columns to patient fields",
+  },
+  {
+    id: "validation",
+    title: "Validate",
+    description: "Review and fix issues",
+  },
+  {
+    id: "confirm",
+    title: "Confirm",
+    description: "Review and import",
+  },
 ]
 
-const settingsNavItems = [{ titleKey: "nav.settings", url: "/settings", icon: Settings }]
-
-// Mock user data - replace with actual auth context
-const currentUser = {
-  name: "Dr. Sarah Chen",
-  email: "sarah.chen@medbrief.app",
-  role: "practitioner" as const,
-  specialty: "Physiotherapy",
-  avatarUrl: "",
+const initialImportData: ImportData = {
+  file: null,
+  fileType: null,
+  extractedData: [],
+  extractedText: "",
+  fieldMappings: [],
+  validationErrors: [],
+  duplicates: [],
 }
 
-const currentOrg = {
-  name: "Central Health Clinic",
-}
+export function ImportWizard() {
+  const [currentStep, setCurrentStep] = useState<ImportStep>("upload")
+  const [importData, setImportData] = useState<ImportData>(initialImportData)
 
-export function AppSidebar() {
-  const pathname = usePathname()
+  const currentStepIndex = steps.findIndex((s) => s.id === currentStep)
+  const progress = ((currentStepIndex + 1) / steps.length) * 100
+
+  const goToStep = (step: ImportStep) => {
+    setCurrentStep(step)
+  }
+
+  const nextStep = () => {
+    const nextIndex = currentStepIndex + 1
+    if (nextIndex < steps.length) {
+      setCurrentStep(steps[nextIndex].id)
+    }
+  }
+
+  const prevStep = () => {
+    const prevIndex = currentStepIndex - 1
+    if (prevIndex >= 0) {
+      setCurrentStep(steps[prevIndex].id)
+    }
+  }
+
+  const updateImportData = (data: Partial<ImportData>) => {
+    setImportData((prev) => ({ ...prev, ...data }))
+  }
 
   return (
-    <Sidebar collapsible="icon">
-      <SidebarHeader className="border-b border-sidebar-border">
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild>
-              <Link href="/dashboard">
-                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-accent text-accent-foreground">
-                  <Stethoscope className="size-4" />
-                </div>
-                <div className="flex flex-col gap-0.5 leading-none">
-                  <span className="font-semibold">MedBrief</span>
-                  <span className="text-xs text-muted-foreground">Healthcare Platform</span>
-                </div>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarHeader>
+    <div className="p-6 max-w-6xl mx-auto space-y-6">
+      {/* Header */}
+      <div className="flex items-center gap-4">
+        <Button variant="ghost" size="icon" asChild>
+          <Link href="/patients">
+            <ArrowLeft className="size-4" />
+            <span className="sr-only">Back to patients</span>
+          </Link>
+        </Button>
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Import Patient Data</h1>
+          <p className="text-muted-foreground">
+            Import existing patient records from external files
+          </p>
+        </div>
+      </div>
 
-      <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>Menu principal</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {mainNavItems.map((item) => {
-                const label = t(item.titleKey)
+      {/* Progress */}
+      <Card>
+        <CardContent className="pt-6">
+          <div className="space-y-4">
+            <Progress value={progress} className="h-2" />
+            <div className="flex justify-between">
+              {steps.map((step, index) => {
+                const isCompleted = index < currentStepIndex
+                const isCurrent = step.id === currentStep
+
                 return (
-                  <SidebarMenuItem key={item.titleKey}>
-                    <SidebarMenuButton
-                      asChild
-                      isActive={pathname === item.url || pathname.startsWith(`${item.url}/`)}
-                      tooltip={label}
+                  <button
+                    key={step.id}
+                    onClick={() => isCompleted && goToStep(step.id)}
+                    disabled={!isCompleted && !isCurrent}
+                    className={`flex flex-col items-center gap-2 text-center transition-colors ${
+                      isCompleted
+                        ? "cursor-pointer text-accent"
+                        : isCurrent
+                          ? "text-foreground"
+                          : "text-muted-foreground cursor-not-allowed"
+                    }`}
+                  >
+                    <div
+                      className={`flex size-8 items-center justify-center rounded-full border-2 text-sm font-medium ${
+                        isCompleted
+                          ? "border-accent bg-accent text-accent-foreground"
+                          : isCurrent
+                            ? "border-accent bg-background"
+                            : "border-muted bg-background"
+                      }`}
                     >
-                      <Link href={item.url}>
-                        <item.icon className="size-4" />
-                        <span>{label}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
+                      {isCompleted ? <Check className="size-4" /> : index + 1}
+                    </div>
+                    <div className="hidden sm:block">
+                      <p className="text-sm font-medium">{step.title}</p>
+                      <p className="text-xs text-muted-foreground">{step.description}</p>
+                    </div>
+                  </button>
                 )
               })}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
-        <SidebarSeparator />
-
-        <SidebarGroup>
-          <SidebarGroupLabel>Configuration</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {settingsNavItems.map((item) => {
-                const label = t(item.titleKey)
-                return (
-                  <SidebarMenuItem key={item.titleKey}>
-                    <SidebarMenuButton
-                      asChild
-                      isActive={pathname === item.url || pathname.startsWith(`${item.url}/`)}
-                      tooltip={label}
-                    >
-                      <Link href={item.url}>
-                        <item.icon className="size-4" />
-                        <span>{label}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                )
-              })}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-      </SidebarContent>
-
-      <SidebarFooter>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <SidebarMenuButton size="lg" className="data-[state=open]:bg-sidebar-accent">
-                  <Avatar className="size-8">
-                    <AvatarImage src={currentUser.avatarUrl || "/placeholder.svg"} alt={currentUser.name} />
-                    <AvatarFallback className="bg-accent text-accent-foreground text-xs">
-                      {currentUser.name
-                        .split(" ")
-                        .map((n) => n[0])
-                        .join("")}
-                    </AvatarFallback>
-                  </Avatar>
-
-                  <div className="flex flex-col gap-0.5 leading-none text-left">
-                    <span className="font-medium text-sm">{currentUser.name}</span>
-                    <span className="text-xs text-muted-foreground capitalize">{currentUser.role}</span>
-                  </div>
-
-                  <ChevronDown className="ml-auto size-4" />
-                </SidebarMenuButton>
-              </DropdownMenuTrigger>
-
-              <DropdownMenuContent side="top" align="start" className="w-[--radix-dropdown-menu-trigger-width]">
-                <div className="px-2 py-1.5">
-                  <p className="text-sm font-medium">{currentUser.name}</p>
-                  <p className="text-xs text-muted-foreground">{currentUser.email}</p>
-                </div>
-
-                <DropdownMenuSeparator />
-
-                <DropdownMenuItem asChild>
-                  <Link href="/settings/profile" className="cursor-pointer">
-                    <Settings className="mr-2 size-4" />
-                    Paramètres du compte
-                  </Link>
-                </DropdownMenuItem>
-
-                <DropdownMenuItem asChild>
-                  <Link href="/settings/organization" className="cursor-pointer">
-                    <Building2 className="mr-2 size-4" />
-                    {currentOrg.name}
-                  </Link>
-                </DropdownMenuItem>
-
-                <DropdownMenuSeparator />
-
-                <DropdownMenuItem className="text-destructive cursor-pointer">
-                  <LogOut className="mr-2 size-4" />
-                  {t("nav.logout")}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarFooter>
-    </Sidebar>
+      {/* Step Content */}
+      <Card>
+        <CardHeader>
+          <CardTitle>{steps[currentStepIndex].title}</CardTitle>
+          <CardDescription>{steps[currentStepIndex].description}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {currentStep === "upload" && (
+            <UploadStep
+              importData={importData}
+              updateImportData={updateImportData}
+              onNext={nextStep}
+            />
+          )}
+          {currentStep === "preview" && (
+            <PreviewStep
+              importData={importData}
+              updateImportData={updateImportData}
+              onNext={nextStep}
+              onPrev={prevStep}
+            />
+          )}
+          {currentStep === "mapping" && (
+            <MappingStep
+              importData={importData}
+              updateImportData={updateImportData}
+              onNext={nextStep}
+              onPrev={prevStep}
+            />
+          )}
+          {currentStep === "validation" && (
+            <ValidationStep
+              importData={importData}
+              updateImportData={updateImportData}
+              onNext={nextStep}
+              onPrev={prevStep}
+            />
+          )}
+          {currentStep === "confirm" && (
+            <ConfirmStep
+              importData={importData}
+              onPrev={prevStep}
+            />
+          )}
+        </CardContent>
+      </Card>
+    </div>
   )
 }

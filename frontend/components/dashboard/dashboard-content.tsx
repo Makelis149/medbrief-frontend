@@ -178,7 +178,7 @@ export function DashboardContent() {
           <Card>
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-base font-medium">t("dashboard.alerts.recentPatientsTitle")</CardTitle>
+                <CardTitle className="text-base font-medium">Recent Patients</CardTitle>
                 <Button variant="ghost" size="sm" asChild>
                   <Link href="/patients">
                     View all

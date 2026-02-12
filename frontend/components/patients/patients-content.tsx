@@ -1,6 +1,5 @@
 "use client"
 
-import { tf } from "@/lib/i18n"
 import { useState } from "react"
 import Link from "next/link"
 import {
@@ -164,7 +163,7 @@ export function PatientsContent() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">t("patients.title")</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Patients</h1>
           <p className="text-muted-foreground">
             Manage and view all patient records
           </p>
@@ -221,12 +220,7 @@ export function PatientsContent() {
 
       {/* Results count */}
       <div className="text-sm text-muted-foreground">
-       <div className="text-sm text-muted-foreground">
-		{tf("patients.count", {
-		shown: filteredPatients.length,
-		total: mockPatients.length,
-  })}
-</div> 
+        Showing {filteredPatients.length} of {mockPatients.length} patients
       </div>
 
       {/* Patient Table */}
@@ -339,10 +333,10 @@ export function PatientsContent() {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem asChild>
-                        <Link href={`/patients/${patient.id}`}>t("patients.viewProfile")</Link>
+                        <Link href={`/patients/${patient.id}`}>View Profile</Link>
                       </DropdownMenuItem>
                       <DropdownMenuItem asChild>
-                        <Link href={`/patients/${patient.id}/edit`}>t("common.edit")</Link>
+                        <Link href={`/patients/${patient.id}/edit`}>Edit</Link>
                       </DropdownMenuItem>
                       <DropdownMenuItem>Schedule Appointment</DropdownMenuItem>
                       <DropdownMenuItem>Add Note</DropdownMenuItem>

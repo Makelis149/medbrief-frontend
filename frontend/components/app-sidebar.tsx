@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import {
   Calendar,
   FileText,
@@ -38,40 +38,14 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 
 const mainNavItems = [
-  {
-    title: "Dashboard",
-    url: "/dashboard",
-    icon: Home,
-  },
-  {
-    title: "Patients",
-    url: "/patients",
-    icon: Users,
-  },
-  {
-    title: "Calendar",
-    url: "/calendar",
-    icon: Calendar,
-  },
-  {
-    title: "Notes",
-    url: "/notes",
-    icon: FileText,
-  },
-  {
-    title: "Documents",
-    url: "/documents",
-    icon: FolderOpen,
-  },
+  { title: "Dashboard", url: "/dashboard", icon: Home },
+  { title: "Patients", url: "/patients", icon: Users },
+  { title: "Calendar", url: "/calendar", icon: Calendar },
+  { title: "Notes", url: "/notes", icon: FileText },
+  { title: "Documents", url: "/documents", icon: FolderOpen },
 ]
 
-const settingsNavItems = [
-  {
-    title: "Settings",
-    url: "/settings",
-    icon: Settings,
-  },
-]
+const settingsNavItems = [{ title: "Settings", url: "/settings", icon: Settings }]
 
 // Mock user data - replace with actual auth context
 const currentUser = {
@@ -88,6 +62,28 @@ const currentOrg = {
 
 export function AppSidebar() {
   const pathname = usePathname()
+  const router = useRouter()
+
+  const signOut = () => {
+    // Nettoie les clés les plus probables (à normaliser plus tard en 1 seule clé)
+    localStorage.removeItem("access_token")
+    localStorage.removeItem("token")
+    localStorage.removeItem("medbrief_token")
+    localStorage.removeItem("medbrief_access_token")
+    sessionStorage.clear()
+
+    router.push("/") // ou "/login" quand tu auras la page
+    router.refresh()
+  }
+
+  const getInitials = (name: string) =>
+    name
+      .split(" ")
+      .filter(Boolean)
+      .map((n) => n[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase()
 
   return (
     <Sidebar collapsible="icon">
@@ -166,45 +162,50 @@ export function AppSidebar() {
                   <Avatar className="size-8">
                     <AvatarImage src={currentUser.avatarUrl || "/placeholder.svg"} alt={currentUser.name} />
                     <AvatarFallback className="bg-accent text-accent-foreground text-xs">
-                      {currentUser.name
-                        .split(" ")
-                        .map((n) => n[0])
-                        .join("")}
+                      {getInitials(currentUser.name)}
                     </AvatarFallback>
                   </Avatar>
+
                   <div className="flex flex-col gap-0.5 leading-none text-left">
                     <span className="font-medium text-sm">{currentUser.name}</span>
-                    <span className="text-xs text-muted-foreground capitalize">
-                      {currentUser.role}
-                    </span>
+                    <span className="text-xs text-muted-foreground capitalize">{currentUser.role}</span>
                   </div>
+
                   <ChevronDown className="ml-auto size-4" />
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
-              <DropdownMenuContent
-                side="top"
-                align="start"
-                className="w-[--radix-dropdown-menu-trigger-width]"
-              >
+
+              <DropdownMenuContent side="top" align="start" className="w-[--radix-dropdown-menu-trigger-width]">
                 <div className="px-2 py-1.5">
                   <p className="text-sm font-medium">{currentUser.name}</p>
                   <p className="text-xs text-muted-foreground">{currentUser.email}</p>
                 </div>
+
                 <DropdownMenuSeparator />
+
                 <DropdownMenuItem asChild>
                   <Link href="/settings/profile" className="cursor-pointer">
                     <Settings className="mr-2 size-4" />
                     Account Settings
                   </Link>
                 </DropdownMenuItem>
+
                 <DropdownMenuItem asChild>
                   <Link href="/settings/organization" className="cursor-pointer">
                     <Building2 className="mr-2 size-4" />
                     {currentOrg.name}
                   </Link>
                 </DropdownMenuItem>
+
                 <DropdownMenuSeparator />
-                <DropdownMenuItem className="text-destructive cursor-pointer">
+
+                <DropdownMenuItem
+                  className="text-destructive cursor-pointer"
+                  onSelect={(e) => {
+                    e.preventDefault()
+                    signOut()
+                  }}
+                >
                   <LogOut className="mr-2 size-4" />
                   Sign out
                 </DropdownMenuItem>

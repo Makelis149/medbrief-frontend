@@ -1,6 +1,5 @@
 "use client"
 
-import { t } from "@/lib/i18n"
 import { useState } from "react"
 import {
   ChevronLeft,
@@ -239,7 +238,7 @@ export function CalendarContent() {
           </Tabs>
           <Button onClick={() => setNewAppointmentOpen(true)}>
             <Plus className="mr-2 size-4" />
-            {t("calendar.newAppointment")}
+            New Appointment
           </Button>
         </div>
       </div>
@@ -401,7 +400,7 @@ export function CalendarContent() {
         )}
       </div>
 
-      {/* {t("calendar.newAppointment")} Dialog */}
+      {/* New Appointment Dialog */}
       <NewAppointmentDialog
         open={newAppointmentOpen}
         onOpenChange={setNewAppointmentOpen}

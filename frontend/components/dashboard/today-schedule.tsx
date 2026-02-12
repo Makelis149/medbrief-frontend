@@ -15,7 +15,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { t } from "@/lib/i18n"
 
 type AppointmentStatus = "scheduled" | "confirmed" | "in_progress" | "completed" | "cancelled"
 
@@ -38,9 +37,9 @@ const todaysAppointments: Appointment[] = [
     patientName: "Jean Dupont",
     time: "09:00",
     duration: "45 min",
-    type: "Suivi",
+    type: "Follow-up",
     status: "completed",
-    location: "Salle 1",
+    location: "Room 1",
   },
   {
     id: "a2",
@@ -48,9 +47,9 @@ const todaysAppointments: Appointment[] = [
     patientName: "Marie Lambert",
     time: "10:30",
     duration: "60 min",
-    type: "Première consultation",
+    type: "Initial Consultation",
     status: "in_progress",
-    location: "Salle 2",
+    location: "Room 2",
   },
   {
     id: "a3",
@@ -58,7 +57,7 @@ const todaysAppointments: Appointment[] = [
     patientName: "Thomas Martin",
     time: "12:00",
     duration: "30 min",
-    type: "Séance",
+    type: "Treatment",
     status: "confirmed",
     isVirtual: true,
   },
@@ -68,9 +67,9 @@ const todaysAppointments: Appointment[] = [
     patientName: "Sophie Bernard",
     time: "14:00",
     duration: "45 min",
-    type: "Bilan",
+    type: "Assessment",
     status: "scheduled",
-    location: "Salle 1",
+    location: "Room 1",
   },
   {
     id: "a5",
@@ -78,9 +77,9 @@ const todaysAppointments: Appointment[] = [
     patientName: "Pierre Rousseau",
     time: "15:00",
     duration: "60 min",
-    type: "Suivi",
+    type: "Follow-up",
     status: "scheduled",
-    location: "Salle 3",
+    location: "Room 3",
   },
   {
     id: "a6",
@@ -88,18 +87,18 @@ const todaysAppointments: Appointment[] = [
     patientName: "Claire Moreau",
     time: "16:30",
     duration: "45 min",
-    type: "Première consultation",
+    type: "Initial Consultation",
     status: "confirmed",
-    location: "Salle 2",
+    location: "Room 2",
   },
 ]
 
 const statusConfig: Record<AppointmentStatus, { label: string; className: string }> = {
-  scheduled: { label: t("dashboard.schedule.status.scheduled"), className: "bg-muted text-muted-foreground" },
-  confirmed: { label: t("dashboard.schedule.status.confirmed"), className: "bg-info/10 text-info" },
-  in_progress: { label: t("dashboard.schedule.status.inProgress"), className: "bg-accent text-accent-foreground" },
-  completed: { label: t("dashboard.schedule.status.completed"), className: "bg-success/10 text-success" },
-  cancelled: { label: t("dashboard.schedule.status.cancelled"), className: "bg-destructive/10 text-destructive" },
+  scheduled: { label: "Scheduled", className: "bg-muted text-muted-foreground" },
+  confirmed: { label: "Confirmed", className: "bg-info/10 text-info" },
+  in_progress: { label: "In Progress", className: "bg-accent text-accent-foreground" },
+  completed: { label: "Completed", className: "bg-success/10 text-success" },
+  cancelled: { label: "Cancelled", className: "bg-destructive/10 text-destructive" },
 }
 
 export function TodaySchedule() {
@@ -107,13 +106,12 @@ export function TodaySchedule() {
     <Card className="h-full">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-base font-medium">{t("dashboard.schedule.title")}</CardTitle>
+          <CardTitle className="text-base font-medium">Today&apos;s Schedule</CardTitle>
           <Button variant="outline" size="sm" asChild>
-            <Link href="/calendar">{t("dashboard.schedule.viewCalendar")}</Link>
+            <Link href="/calendar">View Calendar</Link>
           </Button>
         </div>
       </CardHeader>
-
       <CardContent>
         <ScrollArea className="h-[400px] pr-4">
           <div className="space-y-3">
@@ -124,7 +122,7 @@ export function TodaySchedule() {
                   appointment.status === "in_progress" ? "border-accent bg-accent/5" : ""
                 }`}
               >
-                {/* Timeline */}
+                {/* Timeline indicator */}
                 <div className="flex flex-col items-center">
                   <div
                     className={`size-3 rounded-full ${
@@ -135,7 +133,9 @@ export function TodaySchedule() {
                           : "bg-border"
                     }`}
                   />
-                  {index < todaysAppointments.length - 1 && <div className="mt-1 h-full w-px bg-border" />}
+                  {index < todaysAppointments.length - 1 && (
+                    <div className="mt-1 h-full w-px bg-border" />
+                  )}
                 </div>
 
                 {/* Content */}
@@ -150,7 +150,6 @@ export function TodaySchedule() {
                             .join("")}
                         </AvatarFallback>
                       </Avatar>
-
                       <div>
                         <Link
                           href={`/patients/${appointment.patientId}`}
@@ -161,28 +160,22 @@ export function TodaySchedule() {
                         <p className="text-xs text-muted-foreground">{appointment.type}</p>
                       </div>
                     </div>
-
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button variant="ghost" size="icon" className="size-8">
                           <MoreHorizontal className="size-4" />
-                          <span className="sr-only">{t("dashboard.schedule.sr.options")}</span>
+                          <span className="sr-only">More options</span>
                         </Button>
                       </DropdownMenuTrigger>
-
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem asChild>
-                          <Link href={`/patients/${appointment.patientId}`}>
-                            {t("dashboard.schedule.menu.viewPatient")}
-                          </Link>
+                          <Link href={`/patients/${appointment.patientId}`}>View Patient</Link>
                         </DropdownMenuItem>
-                        <DropdownMenuItem>{t("dashboard.schedule.menu.start")}</DropdownMenuItem>
-                        <DropdownMenuItem>{t("dashboard.schedule.menu.addNote")}</DropdownMenuItem>
+                        <DropdownMenuItem>Start Session</DropdownMenuItem>
+                        <DropdownMenuItem>Add Note</DropdownMenuItem>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem>{t("dashboard.schedule.menu.reschedule")}</DropdownMenuItem>
-                        <DropdownMenuItem className="text-destructive">
-                          {t("dashboard.schedule.menu.cancel")}
-                        </DropdownMenuItem>
+                        <DropdownMenuItem>Reschedule</DropdownMenuItem>
+                        <DropdownMenuItem className="text-destructive">Cancel</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </div>
@@ -192,11 +185,10 @@ export function TodaySchedule() {
                       <Clock className="size-3.5" />
                       {appointment.time} ({appointment.duration})
                     </span>
-
                     {appointment.isVirtual ? (
                       <span className="flex items-center gap-1 text-info">
                         <Video className="size-3.5" />
-                        {t("dashboard.schedule.virtual")}
+                        Video Call
                       </span>
                     ) : (
                       appointment.location && (
@@ -215,16 +207,15 @@ export function TodaySchedule() {
                     >
                       {statusConfig[appointment.status].label}
                     </Badge>
-
                     {appointment.status === "scheduled" && (
                       <div className="flex gap-1 ml-auto">
                         <Button variant="ghost" size="icon" className="size-7">
                           <Check className="size-4 text-success" />
-                          <span className="sr-only">{t("dashboard.schedule.sr.confirm")}</span>
+                          <span className="sr-only">Confirm</span>
                         </Button>
                         <Button variant="ghost" size="icon" className="size-7">
                           <X className="size-4 text-destructive" />
-                          <span className="sr-only">{t("dashboard.schedule.sr.cancel")}</span>
+                          <span className="sr-only">Cancel</span>
                         </Button>
                       </div>
                     )}

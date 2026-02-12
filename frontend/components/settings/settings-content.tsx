@@ -39,7 +39,7 @@ export function SettingsContent() {
     <div className="p-6 max-w-5xl mx-auto space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">t("settings.title")</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
         <p className="text-muted-foreground">
           Manage your account, practice, and application preferences
         </p>
@@ -147,7 +147,7 @@ export function SettingsContent() {
               </div>
 
               <div className="flex justify-end">
-                <Button>t("common.saveChanges")</Button>
+                <Button>Save Changes</Button>
               </div>
             </CardContent>
           </Card>
@@ -222,7 +222,7 @@ export function SettingsContent() {
               </div>
 
               <div className="flex justify-end">
-                <Button>t("common.saveChanges")</Button>
+                <Button>Save Changes</Button>
               </div>
             </CardContent>
           </Card>
@@ -455,7 +455,7 @@ export function SettingsContent() {
               </div>
 
               <div className="flex justify-end">
-                <Button>t("common.saveChanges")</Button>
+                <Button>Save Changes</Button>
               </div>
             </CardContent>
           </Card>
@@ -467,7 +467,7 @@ export function SettingsContent() {
             <CardHeader>
               <CardTitle>Data Management</CardTitle>
               <CardDescription>
-                t("settings.data.desc")
+                Manage your data, backups, and privacy settings
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -533,7 +533,7 @@ export function SettingsContent() {
               <div className="p-4 rounded-lg border border-destructive/50 bg-destructive/5">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="font-medium text-destructive">settings.data.deleteAccount</p>
+                    <p className="font-medium text-destructive">Delete Account</p>
                     <p className="text-sm text-muted-foreground">
                       Permanently delete your account and all associated data
                     </p>

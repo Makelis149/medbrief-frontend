@@ -1,6 +1,5 @@
 "use client"
 
-import { t } from "@/lib/i18n"
 import { useState } from "react"
 import Link from "next/link"
 import {

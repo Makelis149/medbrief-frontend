@@ -2,32 +2,35 @@
 
 import { Calendar, Users, FileText, Clock } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
-import { t } from "@/lib/i18n"
 
 const stats = [
   {
-    title: t("dashboard.stats.apptsToday"),
+    title: "Today's Appointments",
     value: "8",
-    description: t("dashboard.stats.apptsTodaySub"),
+    description: "2 completed, 6 remaining",
     icon: Calendar,
+    trend: "+2 from yesterday",
   },
   {
-    title: t("dashboard.stats.activePatients"),
+    title: "Active Patients",
     value: "142",
-    description: t("dashboard.stats.activePatientsSub"),
+    description: "12 new this month",
     icon: Users,
+    trend: "+8% from last month",
   },
   {
-    title: t("dashboard.stats.recentNotes"),
+    title: "Pending Notes",
     value: "3",
-    description: t("dashboard.stats.recentNotesSub"),
+    description: "Due for completion",
     icon: FileText,
+    trend: "2 urgent",
   },
   {
-    title: t("dashboard.stats.avgTime"),
+    title: "Avg. Session Time",
     value: "42m",
-    description: t("dashboard.stats.avgTimeSub"),
+    description: "This week",
     icon: Clock,
+    trend: "-5m from average",
   },
 ]
 

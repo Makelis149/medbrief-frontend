@@ -1,0 +1,42 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: medbrief_postgres
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - medbrief_pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  web:
+    image: python:3.10-slim
+    container_name: medbrief_web
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      PYTHONPATH: /project
+    working_dir: /project
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+    volumes:
+      - ../../backend:/project
+    command: >
+      sh -lc "pip install -r requirements.txt &&
+              uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+    restart: "no"
+
+volumes:
+  medbrief_pgdata:
